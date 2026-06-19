@@ -1,49 +1,67 @@
 const cart = document.querySelector(".cart");
-const search = document.querySelector("#search");
 const form = document.querySelector("form");
+const search = document.getElementById("search");
 
 let allCharacters = [];
 
+form.addEventListener("submit", handleSubmit);
 
-form.addEventListener("submit", (e) => {
-  e.preventDefault();
-});
+fetchCharacters();
 
+function handleSubmit(event) {
+  event.preventDefault();
+  filterCharacters();
+}
 
-fetch("https://rickandmortyapi.com/api/character")
-  .then((res) => res.json())
-  .then((data) => {
+async function fetchCharacters() {
+  try {
+    const response = await fetch("https://rickandmortyapi.com/api/character");
+    const data = await response.json();
+
     allCharacters = data.results;
+    displayCharacters(allCharacters);
+  } catch (error) {
+    console.error(error);
+  }
+}
 
-    renderData(allCharacters);
-  })
-  .catch((error) => {
-    console.log("Error:", error);
-  });
+function createCharacterCard(character) {
+  const card = document.createElement("div");
+  card.classList.add("cart1");
 
+  const content = document.createElement("div");
+  content.classList.add("cart2");
 
-function renderData(data) {
-  cart.innerHTML = "";
+  const image = document.createElement("img");
+  image.src = character.image;
+  image.alt = character.name;
 
-  data.forEach((character) => {
-    cart.innerHTML += `
-      <div class="cart1">
-        <div class="cart2">
-          <img src="${character.image}" alt="${character.name}">
-          <h2>${character.name}</h2>
-        </div>
-      </div>
-    `;
+  const title = document.createElement("h2");
+  title.textContent = character.name;
+
+  content.appendChild(image);
+  content.appendChild(title);
+
+  card.appendChild(content);
+
+  return card;
+}
+
+function displayCharacters(characters) {
+  cart.replaceChildren();
+
+  characters.forEach((character) => {
+    const card = createCharacterCard(character);
+    cart.appendChild(card);
   });
 }
 
+function filterCharacters() {
+  const keyword = search.value.toLowerCase().trim();
 
-search.addEventListener("input", () => {
-  const keyword = search.value.toLowerCase();
+  const filteredCharacters = allCharacters.filter((character) => {
+    return character.name.toLowerCase().includes(keyword);
+  });
 
-  const filteredCharacters = allCharacters.filter((character) =>
-    character.name.toLowerCase().includes(keyword)
-  );
-
-  renderData(filteredCharacters);
-});
+  displayCharacters(filteredCharacters);
+}
